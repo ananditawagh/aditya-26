@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Party Pack invite</title>
+<meta name="claude:search" content="An interactive birthday invitation built like a collectible card game. Guests find nine party details in a word search, each one flipping a trading card face up, tear open a foil party pack to reveal the invite card by card, RSVP on WhatsApp with food and drink preferences, and collect every card into a binder page. Midnight-blue stage with holographic foil; works on phones and desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;800&family=Space+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* VOICE: a friend running a game night; playful copy, plain facts.
+   IDEA: a foil party pack, a deck of clue cards and a binder page to fill, on a card-game table under one spotlight.
+   PICTURE: the pack, the word grid and the cards themselves, all real photographed assets.
+   COLOUR and TYPE: midnight #141B3A, cream #F6F1E4, holo foil as reward; Lilita One, Rubik, Space Mono.
+   LAYOUT: one centred phone column (440px); the clue hunt becomes grid + card panel at 960px. */
+:root{color-scheme:dark;--n950:#0B1028;--n900:#141B3A;--n800:#1B2350;--n700:#2C3566;--n500:#4A5590;--cream:#F6F1E4;--cm:#A9B0D6;--ink:#141B3A;--im:#5A607E;--cy:#6FE7F2;--pk:#FF8AD8;--go:#F2C14E;--mi:#9BF2C4;--fizz:#FF5A4E;--foil:conic-gradient(from 200deg,#6FE7F2,#C9A7FF,#FF8AD8,#F2C14E,#9BF2C4,#6FE7F2);--fd:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;--fs:Rubik,system-ui,sans-serif;--fm:"Space Mono",ui-monospace,monospace;--bg-img:none;--cf:none;--cb:none}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--n900);color:var(--cream);font:400 16px/1.5 var(--fs);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:var(--bg-img),radial-gradient(ellipse 80% 55% at 50% 30%,#1E2756 0,var(--n900) 55%,var(--n950) 100%);background-size:cover;background-position:center}
+button,a.btn{font:inherit}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lbl{font:700 11px/14px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--cm)}
+.d-xl{font:400 clamp(40px,11vw,56px)/1 var(--fd)}.d-l{font:400 clamp(32px,8vw,40px)/1.1 var(--fd)}.ttl{font:400 28px/32px var(--fd)}
+.ph{border-bottom:1.5px dashed currentColor;opacity:.92}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.btn:focus-visible,.icon-btn:focus-visible,.opt:focus-visible,.chip:focus-visible,textarea:focus-visible,input:focus-visible,.tc:focus-visible{outline:none;box-shadow:0 0 0 3px var(--cy)}
+.btn-p{background:var(--foil);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.35)}.btn-p:active{transform:translateY(4px);box-shadow:none}
+.btn-s{background:transparent;color:var(--cream);border:2px solid var(--cream)}.btn-s:active{transform:translateY(2px)}
+.btn-ink{background:transparent;color:var(--ink);border:2px solid var(--ink);min-height:44px;font-size:14px;padding:0 14px}
+.btn-ink.done{background:var(--ink);color:var(--cream)}
+.btn-g{background:none;color:var(--cm);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 8px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--n700);background:rgba(27,35,80,.9);color:var(--cream);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px}
+.wrap{width:100%;max-width:440px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+.screen{animation:in 300ms ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--cream);color:var(--ink);font-weight:500;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.45);max-width:calc(100vw - 32px);text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<!-- TOP BAR: menu + demo reset -->
+<style>
+.topbar{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:35;display:flex;gap:8px}
+body.is-demo .wrap{padding-top:calc(max(20px,env(safe-area-inset-top)) + 48px)}body.is-demo .hunt-top{padding-top:56px}
+.demo{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:35;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:999px;border:1.5px dashed var(--go);background:rgba(11,16,40,.85);color:var(--go);font:700 11px var(--fm);letter-spacing:.06em;cursor:pointer}
+</style>
+<div class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Menu"><i class="ti ti-dots" aria-hidden="true"></i></button></div>
+<button class="demo hidden" id="demoBtn"><i class="ti ti-refresh" aria-hidden="true"></i>DEMO · RESET</button>
+
+<!-- TRADING CARD -->
+<style>
+.tc{position:relative;container-type:inline-size;aspect-ratio:900/1280;perspective:1000px;color:var(--ink)}
+.tc .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 500ms ease-in-out}
+.tc.up .in{transform:rotateY(180deg)}.tc.still .in{transition:none}
+.tc.flat .in,.tc.flat .fc{transform:none}
+.tc .bk,.tc .fc{position:absolute;inset:0;border-radius:4.5%/3.2%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/100% 100% no-repeat}
+.tc .bk{background-image:var(--cb);background-color:var(--n800)}
+.tc .fc{background-image:var(--cf);background-color:var(--cream);transform:rotateY(180deg)}
+.tc.big .bk,.tc.big .fc{box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.tc.mini .bk,.tc.mini .fc{box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.tc .nb{position:absolute;left:5.4%;top:6.2%;width:89.3%;height:6.5%;display:flex;align-items:center;justify-content:space-between;padding:0 4cqw;font:400 6.4cqw/1 var(--fd)}
+.tc .mi{width:7cqw;height:7cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:4.4cqw}
+.tc .art{position:absolute;left:7.5%;top:15.5%;width:84.8%;height:34.6%;background:center/cover no-repeat #141B3A}
+.tc .bd{position:absolute;left:9%;right:9%;top:53%;bottom:10%;display:flex;flex-direction:column}
+.tc .v{font:400 10cqw/1.12 var(--fd)}
+.tc .s{font:500 5.2cqw/1.35 var(--fs);color:var(--im);margin-top:1.5cqw}
+.tc .bd.dense .v{font-size:8.6cqw}.tc .bd.dense .s{font-size:4.3cqw;line-height:1.4;white-space:pre-line;margin-top:1cqw}.tc .bd.dense .acts .btn-ink{font-size:clamp(11px,4.2cqw,13px);min-height:clamp(32px,12cqw,40px);padding:0 3.2cqw}
+.tc .acts{margin-top:auto;display:flex;gap:2cqw;flex-wrap:wrap}
+.tc .acts .btn-ink{font-size:clamp(12px,5cqw,14px);min-height:clamp(36px,15cqw,44px);padding:0 4.5cqw}
+.tc .bb{position:absolute;left:5.4%;top:92%;width:89.3%;height:3.6%;display:flex;align-items:center;justify-content:space-between;padding:0 4cqw;font:700 3cqw/1 var(--fm);letter-spacing:.08em;color:var(--im)}
+.tc.mini .nb{font-size:9cqw;padding:0 3.5cqw}.tc.mini .mi{width:10cqw;height:10cqw;font-size:6.5cqw}
+.tc.mini .bd{justify-content:center;align-items:center;text-align:center;top:52%;bottom:9%;left:7%;right:7%}
+.tc.mini .ans{font:400 12.5cqw/1.1 var(--fd);overflow-wrap:anywhere}
+.tc.mini .bb{font-size:5cqw}
+.tc .q{position:absolute;left:9%;right:9%;top:24%;bottom:24%;border-radius:4cqw;background:rgba(11,16,40,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;text-align:center;padding:6cqw;color:var(--cream);font:800 10.5cqw/1.2 var(--fs)}
+.tc .q b{font:700 8cqw/1 var(--fm);letter-spacing:.1em;color:var(--go)}
+.tc.locked .q{background:rgba(11,16,40,.85)}
+</style>
+
+<!-- INTRO -->
+<style>
+.intro{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:24px}
+.intro .greet{font:500 18px/1.3 var(--fs);color:var(--cm)}
+.intro .sub{color:var(--cm);max-width:340px;margin:0}
+.pack-stage{position:relative;isolation:isolate;width:min(230px,58vw);aspect-ratio:690/1310;margin:10px auto 6px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.pack-img{position:absolute;inset:0;background:center/100% 100% no-repeat}
+.name-row{display:flex;gap:8px;width:100%;max-width:340px}
+input[type=text]{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--n700);background:var(--n800);color:var(--cream);font:400 16px var(--fs);padding:0 14px}
+.err{color:var(--fizz);font-size:13px;min-height:18px;margin:-6px 0 0}
+</style>
+<section id="s-intro" class="screen wrap">
+  <div class="intro">
+    <div class="lbl">Party Pack · Wed, 23 Dec</div>
+    <div class="greet" id="greet">Hey there,</div>
+    <h1 class="d-xl" style="margin:0" id="introT">You've been<br>dealt in</h1>
+    <p class="sub" id="introSub"></p>
+    <div class="pack-stage"><div class="pack-img" id="introPack"></div></div>
+    <div id="nameAsk" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <label for="nameIn" style="font-size:13px;font-weight:500;color:var(--cm)">What's your first name?</label>
+      <div class="name-row"><input id="nameIn" type="text" autocomplete="given-name" placeholder="Aditi" maxlength="24"></div>
+      <p class="err" id="nameErr"></p>
+    </div>
+    <button class="btn btn-p" id="startBtn"><i class="ti ti-cards" aria-hidden="true"></i><span id="startL">Start the hunt</span></button>
+  </div>
+</section>
+
+<!-- SHEETS -->
+<style>
+.ovl{position:fixed;inset:0;z-index:50;background:rgba(11,16,40,.8);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:440px;max-height:92dvh;overflow:auto;background:var(--n800);border-radius:22px 22px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));animation:up 260ms ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (min-width:960px){.ovl{align-items:center}.sheet{border-radius:22px}}
+.handle{width:40px;height:4px;border-radius:999px;background:var(--n500);margin:0 auto 14px}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.steps{list-style:none;margin:16px 0 20px;padding:0;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--n900);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--cy)}
+.mlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mitem{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border-radius:10px;border:1.5px solid var(--n700);background:var(--n900);color:var(--cream);font:500 16px var(--fs);text-align:left;cursor:pointer}
+.mitem i{font-size:22px;color:var(--cy)}.mitem small{display:block;color:var(--cm);font-size:13px}
+</style>
+<div id="howto" class="ovl hidden" role="dialog" aria-modal="true" aria-labelledby="howT">
+  <div class="sheet"><div class="handle"></div>
+    <h2 class="ttl" id="howT" style="margin:0">How to play</h2>
+    <ul class="steps">
+      <li><i class="ti ti-hand-finger" aria-hidden="true"></i><span>Drag across a word, or tap its first letter and then its last.</span></li>
+      <li><i class="ti ti-arrows-diagonal-2" aria-hidden="true"></i><span>Words run left to right, top to bottom, or diagonally down. Never backwards.</span></li>
+      <li><i class="ti ti-cards" aria-hidden="true"></i><span>Each card below the grid holds a clue. Find its word and the card flips face up.</span></li>
+    </ul>
+    <button class="btn btn-p" id="howGo" style="width:100%">Got it</button>
+  </div>
+</div>
+<div id="menu" class="ovl hidden" role="dialog" aria-modal="true" aria-labelledby="menuT">
+  <div class="sheet"><div class="handle"></div>
+    <div class="sh-head"><h2 class="ttl" id="menuT" style="margin:0">Menu</h2><button class="icon-btn" data-close aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="mlist">
+      <button class="mitem" id="mReplay"><i class="ti ti-player-play" aria-hidden="true"></i><span>Play again<small>The whole invite from the start, word search included</small></span></button>
+      <button class="mitem" id="mBinder"><i class="ti ti-layout-grid" aria-hidden="true"></i><span>Go to my binder<small>All your cards in one place</small></span></button>
+      <button class="mitem hidden" id="mCancel"><i class="ti ti-calendar-x" aria-hidden="true"></i><span>I can't make it anymore<small>Let Aditya know you have to drop out</small></span></button>
+      <button class="mitem hidden" id="mReset"><i class="ti ti-refresh" aria-hidden="true"></i><span>Reset demo<small>Wipe progress and start fresh</small></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- HUNT -->
+<style>
+.hunt-top{position:sticky;top:0;z-index:5;margin:0 -16px 12px;padding:10px 64px 10px 16px;background:linear-gradient(var(--n900) 70%,rgba(20,27,58,0))}
+.count{font:700 13px var(--fm);white-space:nowrap}
+.grid-panel{position:relative;background:var(--n800);background-size:512px;border-radius:10px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.grid-panel.has-mat{background-image:var(--mat)}
+#grid{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:6px}
+#grid:focus{outline:none}#grid:focus-visible{box-shadow:0 0 0 3px var(--cy)}
+#grid text{font-family:var(--fs);font-weight:800;fill:var(--cream);pointer-events:none}
+#grid text.on{fill:var(--ink)}
+#grid .pill{transition:stroke-dashoffset 280ms ease-out}
+.shake{animation:shk 320ms}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 6px;min-height:44px}
+.deck-h{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 0}
+.cf{position:relative;outline:none;--cw:150px;margin:0 -16px;overflow-x:clip}
+@media (min-width:960px){.cf{margin:0}}
+.cf:focus-visible{box-shadow:0 0 0 3px var(--cy);border-radius:12px}
+.cf-stage{position:relative;height:calc(var(--cw)*1.4222 + 28px);perspective:1100px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cf-item{position:absolute;left:50%;top:14px;width:var(--cw);transition:transform 520ms cubic-bezier(.2,.8,.2,1),opacity 320ms,filter 320ms;cursor:pointer;will-change:transform}
+.cf-item:not(.on){filter:brightness(.72)}
+.cf-item .tc{width:100%}
+.cf-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:4px}
+.cf-dots{display:flex;gap:6px;align-items:center}.cf-dots i{width:6px;height:6px;border-radius:999px;background:var(--n500);transition:width 300ms,background 300ms}.cf-dots i.on{width:18px;background:var(--cream)}.cf-dots i.got{background:var(--go)}.cf-dots i.got.on{background:var(--cream)}
+.spark{position:absolute;width:10px;height:10px;pointer-events:none;z-index:3}
+.spark i{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--cy);animation:sp 600ms ease-out forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.glint{position:absolute;left:-60px;top:-60px;width:120px;height:120px;background:center/contain no-repeat;animation:gl 700ms ease-out forwards}
+@keyframes gl{0%{transform:scale(.2) rotate(0);opacity:0}30%{opacity:1}100%{transform:scale(1.2) rotate(25deg);opacity:0}}
+.auto-note{color:var(--cm);font-size:13px;text-align:center;margin:8px 0 0}
+@media (min-width:960px){
+  #s-hunt.wrap{max-width:1080px}
+  .hunt-body{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+  .side{position:sticky;top:24px}
+  #deck.cf{--cw:210px}
+}
+</style>
+<section id="s-hunt" class="screen wrap hidden">
+  <div class="hunt-top"><div class="lbl">The clue hunt</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><div style="font:800 20px/26px var(--fs)">Find all 9 clues</div><span class="count" id="count1">0 / 9</span></div></div>
+  <div class="hunt-body">
+    <div>
+      <div class="grid-panel" id="gridPanel"><svg id="grid" tabindex="0" role="application" aria-label="Word search grid. Use arrow keys to move and Enter to mark the first and last letter of a word."></svg></div>
+      <div class="tools">
+        <button class="btn btn-s hidden" id="hintBtn" style="min-height:44px;font-size:14px;padding:0 16px"><i class="ti ti-bulb" aria-hidden="true"></i>Stuck? Get a hint</button>
+        <span></span>
+        <button class="btn btn-g" id="skipBtn">Skip the hunt</button>
+      </div>
+      <p class="auto-note hidden" id="autoNote">Filling in the answers for you…</p>
+    </div>
+    <aside class="side">
+      <div class="deck-h"><div class="lbl">Your clue cards</div><div class="lbl" style="color:var(--cream)" id="count2">0 / 9</div></div>
+      <div class="cf" id="deck" tabindex="0" aria-label="Clue cards. Use left and right arrow keys to browse."></div>
+    </aside>
+  </div>
+</section>
+
+<!-- PACK -->
+<style>
+#s-pack .pack-stage{width:min(260px,64vw);margin-top:28px;cursor:pointer;touch-action:pan-y}
+.pack-stage.ready{animation:wob 600ms 400ms infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.tear-line{position:absolute;left:6%;right:6%;top:8%;border-top:2px dashed rgba(246,241,228,.6)}
+.strip-piece{position:absolute;left:0;right:0;top:0;height:12.3%;opacity:0;pointer-events:none;background:center/100% 100% no-repeat}
+.pack-stage.torn{animation:none}
+.pack-stage.torn .strip-piece{animation:fly 700ms ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(70%,-180%) rotate(28deg)}}
+.rise{position:absolute;left:16%;width:68%;aspect-ratio:900/1280;top:10%;z-index:-1;background:center/100% 100% no-repeat;border-radius:4%;animation:rise 900ms ease-out forwards}
+@keyframes rise{from{transform:translateY(40%)}to{transform:translateY(-55%)}}
+</style>
+<section id="s-pack" class="screen wrap hidden" style="text-align:center">
+  <div class="lbl">9 of 9 collected</div>
+  <h2 class="d-l" style="margin:8px 0 0">The pack is ready</h2>
+  <div class="pack-stage" id="packStage" role="button" tabindex="0" aria-label="Tear open the party pack">
+    <div class="pack-img" id="packSealed"></div>
+    <div class="pack-img hidden" id="packOpen"></div>
+    <div class="strip-piece" id="packStrip"></div>
+    <div class="tear-line" id="tearLine"></div>
+  </div>
+  <p style="font-weight:800;margin:18px 0 6px">Tap or swipe across the top to tear</p>
+  <button class="btn btn-p" id="tearBtn">Tear it open</button>
+</section>
+
+<!-- REVEAL -->
+<style>
+#cards.cf{--cw:min(280px,70vw);margin:12px 0 0}
+@media (min-width:960px){#s-reveal.wrap{max-width:1080px}#cards.cf{--cw:300px}}
+.seen{font:700 12px var(--fm);letter-spacing:.06em;color:var(--cm);text-align:center;margin-top:8px}
+.checks{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;text-align:left}
+.checks li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--cm)}
+.checks li i{font-size:20px;color:var(--n500)}.checks li.ok{color:var(--cream)}.checks li.ok i{color:var(--mi)}
+.checks small{margin-left:auto;font:700 10px var(--fm);letter-spacing:.06em;color:var(--n500)}
+.after{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin-top:28px}
+</style>
+<section id="s-reveal" class="screen wrap hidden">
+  <div style="text-align:center"><div class="lbl">Pack opened</div><h2 class="d-l" style="margin:8px 0 4px">You're invited</h2><p style="color:var(--cm);margin:0">Swipe through your cards. Tap the middle one to flip it.</p></div>
+  <div class="cf" id="cards" tabindex="0" aria-label="Invite cards. Use left and right arrow keys to browse."></div>
+  <div class="after" id="after"></div>
+</section>
+
+<!-- RSVP -->
+<style>
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:10px;border:1.5px solid var(--n700);background:var(--n900);color:var(--cream);font:500 16px var(--fs);cursor:pointer;text-align:left;width:100%}
+.opt[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--cy);background:rgba(111,231,242,.12)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--n700);background:var(--n900);color:var(--cream);font:500 15px var(--fs);cursor:pointer}
+.fl{display:block;font-size:13px;font-weight:500;color:var(--cm);margin:16px 0 8px}
+textarea{width:100%;min-height:84px;border-radius:6px;border:1.5px solid var(--n700);background:var(--n900);color:var(--cream);font:400 16px/24px var(--fs);padding:10px 12px;resize:vertical}
+.note{font-size:13px;color:var(--cm);text-align:center;margin:10px 0 0}
+</style>
+<div id="rsvp" class="ovl hidden" role="dialog" aria-modal="true" aria-labelledby="rsvpT">
+  <div class="sheet"><div class="handle"></div>
+    <div class="sh-head"><div><h2 class="ttl" id="rsvpT" style="margin:0">Will you be there?</h2><div style="font-size:13px;font-weight:500;color:var(--cm);margin-top:4px">Wed, 23 Dec · 7 PM onwards</div></div>
+      <button class="icon-btn" data-close aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div id="rsvpForm">
+      <div class="opts" role="group" aria-label="Your answer" id="opts" style="margin-top:14px"></div>
+      <div id="prefs">
+        <span class="fl" id="foodL">Food preference</span><div class="chips" role="group" aria-labelledby="foodL" id="foodC"></div>
+        <span class="fl" id="drinkL">Drinks</span><div class="chips" role="group" aria-labelledby="drinkL" id="drinkC"></div>
+      </div>
+      <label for="noteIn" class="fl">Add a note (optional)</label>
+      <textarea id="noteIn"></textarea>
+      <a class="btn btn-p" id="sendBtn" style="width:100%;margin-top:16px" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" style="font-size:20px" aria-hidden="true"></i>Send on WhatsApp</a>
+      <p class="note">Opens WhatsApp with your answer and note ready to send to Aditya's party crew.</p>
+    </div>
+    <div id="rsvpDone" class="hidden" style="text-align:center;padding:18px 0 4px">
+      <div class="d-l" id="doneT">See you there</div>
+      <p style="color:var(--cm)" id="doneP">Hit send in WhatsApp, then collect your cards.</p>
+      <button class="btn btn-p" id="toBinder" style="width:100%"><i class="ti ti-layout-grid" aria-hidden="true"></i>Add my cards to the binder</button>
+      <button class="btn btn-s hidden" id="doneNote" style="width:100%;margin-top:10px"><i class="ti ti-mail-heart" aria-hidden="true"></i>Read our note</button>
+      <button class="btn btn-g" id="rsvpEdit">Change my answer</button>
+    </div>
+  </div>
+</div>
+
+<!-- BINDER -->
+<style>
+.binder{position:relative;width:min(400px,100%);aspect-ratio:900/1076;margin:20px auto 0;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+.binder .sheet-img{position:absolute;inset:0;z-index:2;pointer-events:none;background:center/100% 100% no-repeat}
+.pocket{position:absolute;width:27.7%;height:27.6%;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:none;cursor:pointer}
+.pocket .tc{height:100%;width:auto}
+.pocket.pop .tc{animation:pin 450ms cubic-bezier(.3,1.4,.6,1) both}
+@keyframes pin{from{transform:translateY(-40px) scale(1.5);opacity:0}}
+.bacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px;text-align:left}
+.qa{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;min-height:56px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--n700);background:var(--n800);color:var(--cream);font:500 14px/1.25 var(--fs);text-decoration:none;cursor:pointer}
+.qa i{flex:none;font-size:22px;color:var(--cy)}.qa small{display:block;color:var(--cm);font-size:12px}
+.qa.warn i{color:var(--fizz)}
+.letter{margin-top:14px;background:var(--cream);color:var(--ink);border-radius:12px;padding:18px 18px 16px;font:400 16px/1.6 var(--fs);white-space:pre-line;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.letter .sig{display:block;margin-top:10px;font:400 20px var(--fd)}
+.caption{margin-top:18px;background:var(--n800);border-radius:10px;padding:12px 14px;font-size:14px;text-align:left}
+@media (min-width:960px){.binder{width:520px}#s-binder.wrap{max-width:640px}}
+.zoom .tc{width:min(320px,84vw);margin:0 auto}
+.zoomwrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px}
+</style>
+<section id="s-binder" class="screen wrap hidden" style="text-align:center">
+  <div class="lbl" id="bLbl">Binder complete</div>
+  <h2 class="d-l" style="margin:8px 0 4px">Your Party Pack</h2>
+  <p style="color:var(--cm);margin:0">Tap any card to see it up close.</p>
+  <div class="binder" id="binder"></div>
+  <div class="quick" id="quick"></div>
+  <div class="bacts">
+    <button class="btn btn-s" id="saveCard"><i class="ti ti-id" aria-hidden="true"></i>Save my invite card</button>
+    <button class="btn btn-p" id="dlBtn"><i class="ti ti-download" aria-hidden="true"></i>Download binder</button>
+    <button class="btn btn-s" id="shareBtn"><i class="ti ti-share" aria-hidden="true"></i>Share</button>
+  </div>
+  <button class="btn btn-g" id="replayBtn" style="margin-top:8px"><i class="ti ti-player-play" aria-hidden="true"></i>Play again from the start</button>
+  <div class="caption"><div class="lbl" style="margin-bottom:6px">Caption for your story</div><div id="capT"></div>
+    <button class="btn btn-g" id="copyBtn" style="padding-left:0"><i class="ti ti-copy" aria-hidden="true"></i>Copy caption</button></div>
+</section>
+<div id="note" class="ovl hidden" role="dialog" aria-modal="true" aria-labelledby="noteT">
+  <div class="sheet"><div class="handle"></div>
+    <div class="sh-head"><h2 class="ttl" id="noteT" style="margin:0">We'll miss you</h2><button class="icon-btn" data-close aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="letter" id="noteBody"></div>
+    <a class="btn btn-p" id="wishBtn" style="width:100%;margin-top:18px" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" style="font-size:20px" aria-hidden="true"></i>Send Aditya your wishes</a>
+    <button class="btn btn-s" id="noteBinder" style="width:100%;margin-top:10px"><i class="ti ti-layout-grid" aria-hidden="true"></i>Add my cards to the binder</button>
+  </div>
+</div>
+<div id="exportBox" aria-hidden="true" style="position:fixed;left:-2000px;top:0;width:360px"></div>
+<div id="zoom" class="ovl zoom hidden" role="dialog" aria-modal="true" aria-label="Card">
+  <div class="zoomwrap"><div id="zoomCard"></div><button class="btn btn-s" data-close>Close</button></div>
+</div>
+
+<!-- DOCK -->
+<style>
+.dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;gap:4px;background:rgba(27,35,80,.92);backdrop-filter:blur(10px);border:1px solid var(--n700);border-radius:999px;padding:5px}
+.dock button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--cm);font:500 14px var(--fs);cursor:pointer;white-space:nowrap}
+.dock button[aria-current=page]{background:var(--n900);color:var(--cream)}
+</style>
+<nav class="dock hidden" id="dock" aria-label="Your invite">
+  <button data-go="reveal"><i class="ti ti-cards" aria-hidden="true"></i>Details</button>
+  <button data-go="rsvp"><i class="ti ti-send" aria-hidden="true"></i>RSVP</button>
+  <button data-go="binder"><i class="ti ti-layout-grid" aria-hidden="true"></i>Binder</button>
+</nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+{
+/* ====== CONFIG: anything in [brackets] is still a placeholder ====== */
+const CFG={
+  bdayName:"Aditya",
+  hostPhone:"917028085244",
+  mapsUrl:"https://maps.app.goo.gl/qJBHe3BhZbYCi9uj9",
+  gatePassUrl:"https://uap.mygate.com/grp-invite/6b17888ef372fb69f281f911",
+  addressLine:"Flat E-026, Natasha Golf View Apartments, Domlur",
+  theme:"Pok\u00e9mon",themeSub:"[Dress code, if any]",
+  food:"[Menu coming soon]",foodSub:"Tell us veg or non-veg when you RSVP",
+  drinks:"[Drinks coming soon]",drinksSub:"Tell us your drinks preference when you RSVP",
+  music:"[Music details]",musicSub:"[Playlist, DJ or song requests]",
+  designer:"@[your handle]",
+  totalGuests:35,
+  guests:{},                          // optional overrides, e.g. {"sanya-didi":{name:"Sanya Didi"}}
+  sheetEndpoint:"https://script.google.com/macros/s/AKfycbyAUsragX2zaNxbpMqN0YJOX7ft7Hp2G56rgqt7ABZmuLp5a2Aj-5EF1YYnRQTibzfA/exec",                    // Google Apps Script web app URL: RSVPs and events go to your sheet
+  hostName:"Anandita",               // signs the note for friends who can't make it
+  hintAfter:30000,
+  start:"20261223T133000Z",end:"20261223T183000Z"
+};
+const WORDS=[
+  {w:"WEDNESDAY",q:"Which day of the week?",t:"when",art:"AR-01"},
+  {w:"23DEC",q:"What's the date?",t:"when",art:"AR-01"},
+  {w:"7PM",q:"When do doors open?",t:"when",art:"AR-01"},
+  {w:"HOUSEPARTY",q:"What kind of party is it?",t:"where",art:"AR-02"},
+  {w:"ADITYA",q:"Whose birthday is it?",t:"star",art:"AR-08"},
+  {w:"POKEMON",q:"What's the theme?",t:"vibe",art:"AR-06"},
+  {w:"FOOD",q:"What's on the table?",t:"snack",art:"AR-04"},
+  {w:"DRINKS",q:"And to wash it down?",t:"fizz",art:"AR-05"},
+  {w:"MUSIC",q:"What keeps the party going?",t:"music",art:"AR-03"}
+];
+const TYPES={when:["calendar-event","#6FE7F2","When"],where:["map-pin","#FF8AD8","Where"],star:["crown","#C9A7FF","Birthday boy"],vibe:["sparkles","#5B4BF0","Theme"],snack:["tools-kitchen-2","#F2C14E","Food"],fizz:["glass-full","#FF5A4E","Drinks"],music:["music","#2BC4A0","Music"],gate:["key","#FF8AD8","Gate pass"],rsvp:["ticket","#9BF2C4","Your invite"]};
+const A=id=>`assets/${id}.webp`;
+const ASSETS={bg1:A("BG-01"),bg2:A("BG-02"),pk1:A("PK-01"),pk2:A("PK-02"),pk3:A("PK-03"),cb:A("CB-01"),cf:A("CF-01"),bn:A("BN-01"),mat:A("PM-01"),foil:A("FX-01"),glint:A("FX-02"),story:A("SH-01")};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const phx=s=>/^\[.*\]$/.test(s)?`<span class="ph" title="Placeholder">${esc(s)}</span>`:esc(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const say=m=>{$("#live").textContent=m};
+let toastT;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),2800)};
+
+/* ====== guest, demo mode, saved progress ====== */
+const qs=new URLSearchParams(location.search);
+const rawKey=(qs.get("g")||location.hash.slice(1)||"").toLowerCase().replace(/[^a-z0-9-]/g,"");
+const toks=rawKey.split("-").filter(Boolean);
+const DEMO=toks.includes("demo")||qs.has("demo");
+const gkey=toks.filter(t=>t!=="demo"&&t!=="away").join("-");
+const AWAY=toks.includes("away")||qs.has("away")||!!(CFG.guests[gkey]&&CFG.guests[gkey].away);
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fresh=()=>({name:"",found:[],done:false,rsvp:null,food:null,drink:null,acts:{},seen:[],binderSeen:false,size:0});
+let S=fresh();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const skey="pp26v3:"+(DEMO?"demo-":"")+(gkey||"anon");
+const saved=store.get(skey);if(saved)S=Object.assign(S,saved);
+const nameFromKey=k=>{const p=k.split("-").filter(Boolean);if(!p.includes("and"))return p.map(cap).join(" ");const n=p.filter(x=>x!=="and").map(cap);return n.length>1?n.slice(0,-1).join(", ")+" & "+n[n.length-1]:n[0]};
+const defName=()=>gkey?((CFG.guests[gkey]&&CFG.guests[gkey].name)||nameFromKey(gkey)):"";
+if(!S.name)S.name=defName();
+const save=()=>store.set(skey,S);
+const gnum=()=>{const g=CFG.guests[gkey];const n=g&&g.n?g.n:(hash((S.name||"guest").toLowerCase())%CFG.totalGuests)+1;return String(n).padStart(3,"0")};
+
+/* ====== analytics stub ====== */
+function toSheet(o){if(!CFG.sheetEndpoint||DEMO)return;try{fetch(CFG.sheetEndpoint,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).catch(()=>{})}catch(x){}}
+function track(ev,p={}){const e={type:"event",ev,guest:gkey||(S&&S.name)||"anon",name:S&&S.name,away:AWAY,p};try{console.debug("[track]",e)}catch(x){}toSheet(e)}
+function logRsvp(note,cancel){toSheet({type:"rsvp",guest:gkey||S.name.toLowerCase(),name:S.name,answer:S.rsvp,food:S.food||"",drink:S.drink||"",note:note||"",away:AWAY,cancelled:!!cancel})}
+
+/* ====== images ====== */
+const R=document.documentElement.style;
+R.setProperty("--bg-img",`url("${matchMedia("(min-width:960px)").matches?ASSETS.bg2:ASSETS.bg1}")`);
+R.setProperty("--cf",`url("${ASSETS.cf}")`);R.setProperty("--cb",`url("${ASSETS.cb}")`);
+R.setProperty("--foil",`url("${ASSETS.foil}") center/cover`);
+$("#gridPanel").style.setProperty("--mat",`url("${ASSETS.mat}")`);$("#gridPanel").classList.add("has-mat");
+$("#introPack").style.backgroundImage=$("#packSealed").style.backgroundImage=`url("${ASSETS.pk1}")`;
+$("#packOpen").style.backgroundImage=`url("${ASSETS.pk2}")`;$("#packStrip").style.backgroundImage=`url("${ASSETS.pk3}")`;
+
+/* ====== cards ====== */
+const CARDS=()=>[
+  {t:"star",v:CFG.bdayName,short:CFG.bdayName,s:"Turning 26 on Wed, 23 Dec",art:"AR-08"},
+  {t:"when",v:"Wed, 23 Dec",short:"Wed, 23 Dec",s:"7 PM onwards",art:"AR-01",act:{id:"ics",label:"Add to calendar",doneL:"Added",icon:"calendar-plus"}},
+  {t:"where",v:"House party",short:"House party",s:CFG.addressLine,art:"AR-02",act:{id:"map",label:"Open map",doneL:"Opened",icon:"map-2",href:CFG.mapsUrl}},
+  {t:"vibe",v:CFG.theme,short:CFG.theme,s:CFG.themeSub,art:"AR-06"},
+  {t:"snack",v:CFG.food,short:"Food",s:CFG.foodSub,art:"AR-04"},
+  {t:"fizz",v:CFG.drinks,short:"Drinks",s:CFG.drinksSub,art:"AR-05"},
+  {t:"music",v:CFG.music,short:"Music",s:CFG.musicSub,art:"AR-03"},
+  {t:"gate",v:"Skip the gate queue",short:"Gate pass",s:"Generate your MyGate entry code for a seamless entry",art:"AR-07",act:{id:"gate",label:"Get my entry code",doneL:"Opened",icon:"qrcode",href:CFG.gatePassUrl}}];
+const DATELINE="Wed, 23 Dec · 7 PM onwards";
+function rsvpCard(){const r=S.rsvp;
+  if(AWAY||r==="no")return{t:"rsvp",v:"We'll miss you",short:"Miss you",dense:1,s:`${S.name}, there's a slice of cake with your name on it.\n${DATELINE}\n${CFG.addressLine}`,art:"AR-09"};
+  if(!r)return{t:"rsvp",v:"Not yet",short:"RSVP",s:"RSVP to unlock this card",art:"AR-09"};
+  const p=[S.food==="veg"?"Veg":S.food==="nonveg"?"Non-veg":null,S.drink==="alc"?"Alcohol":S.drink==="noalc"?"Non-alcoholic":null].filter(Boolean).join(" · ");
+  return{t:"rsvp",v:r==="yes"?`${S.name}, you're in!`:`${S.name}, maybe`,short:r==="yes"?"You're in!":"Maybe",dense:1,
+    s:`${DATELINE}\n${CFG.addressLine}\nTheme: ${CFG.theme}${p?"\n"+p:""}`,art:"AR-09",
+    acts:[{id:"map",label:"Map",doneL:"Map",icon:"map-2",href:CFG.mapsUrl},{id:"gate",label:"Gate pass",doneL:"Gate pass",icon:"qrcode",href:CFG.gatePassUrl},{id:"ics",label:"Calendar",doneL:"Added",icon:"calendar-plus"}]}}
+function actHTML(a){const done=S.acts[a.id],L=`<i class="ti ti-${done?"check":a.icon}" aria-hidden="true"></i>${done?a.doneL:a.label}`;
+  return a.href?`<a class="btn btn-ink act ${done?"done":""}" href="${esc(a.href)}" target="_blank" rel="noopener" data-act="${a.id}">${L}</a>`:`<button class="btn btn-ink act ${done?"done":""}" data-act="${a.id}">${L}</button>`}
+function tc(c,o={}){const[ic,col,lab]=TYPES[c.t],mini=!!o.mini;
+  const face=`<div class="fc"><div class="nb"><span>${esc(lab)}</span><span class="mi" style="background:${col};color:${c.t==="vibe"?"#F6F1E4":"#141B3A"}"><i class="ti ti-${ic}" aria-hidden="true"></i></span></div>
+  <div class="art" style="background-image:url('${A(c.art)}')"></div>
+  <div class="bd ${c.dense?"dense":""}">${mini?`<div class="ans">${esc(c.short||c.v)}</div>`:`<div class="v">${phx(c.v)}</div><div class="s">${phx(c.s)}</div>${(c.act||c.acts)&&!o.noActs?`<div class="acts">${(c.acts||[c.act]).map(actHTML).join("")}</div>`:""}`}</div>
+  <div class="bb"><span>PARTY PACK</span><span>${o.no||""}</span></div></div>`;
+  const back=`<div class="bk">${o.back?`<div class="q"><span>${esc(o.back.q)}</span><b>${o.back.sub||o.back.len+" letters"}</b></div>`:""}</div>`;
+  if(o.still&&o.up)return`<div class="tc flat ${mini?"mini":"big"} ${o.cls||""}" ${o.attrs||""}><div class="in">${face}</div></div>`;
+  return`<div class="tc ${mini?"mini":"big"} ${o.up?"up":""} ${o.still?"still":""} ${o.cls||""}" ${o.attrs||""}><div class="in">${back}${face}</div></div>`}
+
+/* ====== screens ====== */
+const SCREENS=["intro","hunt","pack","reveal","binder"];
+function show(id){SCREENS.forEach(s=>$("#s-"+s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);
+  $("#dock").classList.toggle("hidden",!(S.done&&(id==="reveal"||id==="binder")));
+  $$("#dock button").forEach(b=>b.toggleAttribute("aria-current",false));const cur=$(`#dock [data-go="${id}"]`);if(cur)cur.setAttribute("aria-current","page")}
+const openOv=id=>{$("#"+id).classList.remove("hidden")},closeOv=id=>{$("#"+id).classList.add("hidden")};
+$$("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest(".ovl").classList.add("hidden")));
+$$(".ovl").forEach(o=>o.addEventListener("click",e=>{if(e.target===o&&o.id!=="howto")o.classList.add("hidden")}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".ovl").forEach(o=>o.classList.add("hidden"))});
+
+/* ====== intro ====== */
+let replay=false;
+function renderIntro(){const back=S.done;
+  $("#greet").textContent=S.name?S.name+",":"Hey there,";$("#nameAsk").classList.toggle("hidden",!!S.name);
+  $("#introT").innerHTML=back&&replay?"Back for<br>another round?":"You've been<br>dealt in";
+  $("#introSub").textContent=back&&replay?"Same pack, fresh grid of clues. Find all 9 words again to reopen your invite.":`${CFG.bdayName} turns 26, and the details of the party are hidden in a word search. Find all 9 to unlock your invite.`;
+  $("#startL").textContent=back&&replay?"Play again":"Start the hunt"}
+$("#nameIn").addEventListener("input",()=>$("#nameErr").textContent="");
+$("#startBtn").addEventListener("click",()=>{if(!S.name){const v=$("#nameIn").value.trim();if(!v){$("#nameErr").textContent="Enter your first name to start.";$("#nameIn").focus();return}S.name=cap(v.split(/\s+/)[0]);save()}
+  track(replay?"replay_started":"intro_started");startHunt();if(!replay&&!S.found.length){openOv("howto");$("#howGo").focus()}});
+$("#howGo").addEventListener("click",()=>{closeOv("howto");$("#grid").focus({preventScroll:true});lastFind=Date.now()});
+
+/* ====== word grid ====== */
+const DIRS=[[0,1],[1,0],[1,1]];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function build(N){const order=WORDS.map((w,i)=>i).sort((a,b)=>WORDS[b].w.length-WORDS[a].w.length);
+  for(let at=0;at<400;at++){const r=rng(2612+N*131+at*977),g=Array(N*N).fill(null),P=[];let ok=true;
+    for(const i of order){const w=WORDS[i].w,L=w.length;let done=false;
+      for(let t=0;t<500&&!done;t++){const x=r(),d=DIRS[x<.3?0:x<.65?1:2],mr=d[0]?N-L:N-1,mc=d[1]?N-L:N-1;if(mr<0||mc<0)continue;
+        const r0=Math.floor(r()*(mr+1)),c0=Math.floor(r()*(mc+1));let fit=true;
+        for(let k=0;k<L;k++){const v=g[(r0+d[0]*k)*N+c0+d[1]*k];if(v!==null&&v!==w[k]){fit=false;break}}
+        if(fit){for(let k=0;k<L;k++)g[(r0+d[0]*k)*N+c0+d[1]*k]=w[k];P[i]={r:r0,c:c0,d,L};done=true}}
+      if(!done){ok=false;break}}
+    if(ok){const AL="ABCDEFGHIKLMNOPRSTUVWY";for(let k=0;k<g.length;k++)if(g[k]===null)g[k]=AL[Math.floor(r()*AL.length)];return{N,g,P}}}
+  throw new Error("grid")}
+let G,cs=40,tapStart=null,focusCell=[0,0],lastFind=Date.now(),huntStart=Date.now(),tick,autoT=null;
+const NS="http://www.w3.org/2000/svg";
+const ctr=(r,c)=>[c*cs+cs/2,r*cs+cs/2];
+function startHunt(){if(!S.size)S.size=matchMedia("(min-width:960px)").matches?12:10;G=build(S.size);
+  if(replay)S.found=[];save();renderGrid();renderDeck();updateCount();show("hunt");huntStart=lastFind=Date.now();
+  $("#hintBtn").classList.add("hidden");$("#autoNote").classList.add("hidden");$("#skipBtn").classList.remove("hidden");
+  clearInterval(tick);tick=setInterval(()=>{if(!$("#howto").classList.contains("hidden"))lastFind=Date.now();else if(Date.now()-lastFind>CFG.hintAfter&&!autoT)$("#hintBtn").classList.remove("hidden")},1000);
+}
+function renderGrid(){const N=G.N,sv=$("#grid");sv.setAttribute("viewBox",`0 0 ${N*cs} ${N*cs}`);
+  let h=`<defs><pattern id="foilImg" patternUnits="userSpaceOnUse" width="${N*cs}" height="${N*cs}"><image href="${ASSETS.foil}" width="${N*cs}" height="${N*cs}" preserveAspectRatio="xMidYMid slice"/></pattern></defs><g id="gPills"></g><g id="gSel"></g><g id="gHint"></g><g id="gFocus"></g><g id="gTxt">`;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const[x,y]=ctr(r,c);h+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" id="t${r}_${c}">${G.g[r*N+c]}</text>`}
+  sv.innerHTML=h+"</g>";S.found.forEach(i=>drawPill(i,false))}
+const cells=i=>{const p=G.P[i],o=[];for(let k=0;k<p.L;k++)o.push([p.r+p.d[0]*k,p.c+p.d[1]*k]);return o};
+function drawPill(i,anim){const p=G.P[i],a=ctr(p.r,p.c),b=ctr(p.r+p.d[0]*(p.L-1),p.c+p.d[1]*(p.L-1)),len=Math.hypot(b[0]-a[0],b[1]-a[1])+1;
+  const l=document.createElementNS(NS,"line");Object.entries({x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"url(#foilImg)","stroke-width":cs-8,"stroke-linecap":"round",class:"pill"}).forEach(([k,v])=>l.setAttribute(k,v));
+  if(anim&&!reduce){l.style.strokeDasharray=len;l.style.strokeDashoffset=len;requestAnimationFrame(()=>requestAnimationFrame(()=>l.style.strokeDashoffset=0))}
+  $("#gPills").appendChild(l);cells(i).forEach(([r,c])=>{const t=$(`#t${r}_${c}`);if(t)t.classList.add("on")})}
+function cellAt(e){const R=$("#grid").getBoundingClientRect(),N=G.N;return[Math.min(N-1,Math.max(0,Math.floor((e.clientY-R.top)/R.height*N))),Math.min(N-1,Math.max(0,Math.floor((e.clientX-R.left)/R.width*N)))]}
+function snap(a,b){let dr=b[0]-a[0],dc=b[1]-a[1];if(!dr&&!dc)return b;const ang=Math.round(Math.atan2(dr,dc)/(Math.PI/4)),u=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]][(ang+8)%8];
+  let n=Math.max(Math.abs(dr),Math.abs(dc));const N=G.N;while(n>0){const r=a[0]+u[0]*n,c=a[1]+u[1]*n;if(r>=0&&r<N&&c>=0&&c<N)return[r,c];n--}return a}
+function drawSel(a,b){const g=$("#gSel");g.innerHTML="";if(!a)return;const p=ctr(...a),q=ctr(...b);
+  g.innerHTML=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="rgba(111,231,242,.28)" stroke-width="${cs-8}" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#6FE7F2" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>`}
+function check(a,b){const hit=WORDS.findIndex((w,i)=>{if(S.found.includes(i))return false;const p=G.P[i],e=[p.r+p.d[0]*(p.L-1),p.c+p.d[1]*(p.L-1)];
+    return(a[0]===p.r&&a[1]===p.c&&b[0]===e[0]&&b[1]===e[1])||(b[0]===p.r&&b[1]===p.c&&a[0]===e[0]&&a[1]===e[1])});
+  if(hit>=0)found(hit);else if(a[0]!==b[0]||a[1]!==b[1]){const pn=$("#gridPanel");pn.classList.remove("shake");void pn.offsetWidth;pn.classList.add("shake");track("word_miss")}
+  setTimeout(()=>drawSel(null),hit>=0?0:250)}
+function found(i,auto){if(S.found.includes(i))return;S.found.push(i);save();drawPill(i,true);$("#gHint").innerHTML="";lastFind=Date.now();$("#hintBtn").classList.add("hidden");
+  const e=G.P[i];sparkle(ctr(e.r+e.d[0]*(e.L-1),e.c+e.d[1]*(e.L-1)));flipDeck(i);updateCount();
+  if(!auto){say(`Found ${WORDS[i].w}. ${S.found.length} of 9 collected.`);track("word_found",{word:WORDS[i].w,n:S.found.length})}
+  if(S.found.length===WORDS.length){const first=!S.done;S.done=true;save();clearInterval(tick);if(first&&!replay)track("puzzle_completed",{secs:Math.round((Date.now()-huntStart)/1000)});setTimeout(toPack,reduce?200:1200)}}
+function autoFill(){$("#skipBtn").classList.add("hidden");$("#hintBtn").classList.add("hidden");$("#autoNote").classList.remove("hidden");
+  const todo=WORDS.map((w,k)=>k).filter(k=>!S.found.includes(k));let n=0;clearInterval(autoT);
+  autoT=setInterval(()=>{if(n>=todo.length){clearInterval(autoT);autoT=null;return}found(todo[n++],true)},reduce?60:420)}
+function sparkle([x,y]){if(reduce)return;const sv=$("#grid"),pn=$("#gridPanel"),R=sv.getBoundingClientRect(),P=pn.getBoundingClientRect(),k=R.width/(G.N*cs);
+  const s=document.createElement("div");s.className="spark";s.style.left=(R.left-P.left+x*k)+"px";s.style.top=(R.top-P.top+y*k)+"px";
+  s.innerHTML=`<b class="glint" style="background-image:url('${ASSETS.glint}')"></b>`;pn.appendChild(s);setTimeout(()=>s.remove(),750)}
+const sv=$("#grid");let down=null,moved=false;
+sv.addEventListener("pointerdown",e=>{if(!G||autoT)return;e.preventDefault();down=cellAt(e);moved=false;sv.setPointerCapture(e.pointerId);if(!tapStart)drawSel(down,down)});
+sv.addEventListener("pointermove",e=>{if(!down)return;const c=cellAt(e);if(c[0]!==down[0]||c[1]!==down[1])moved=true;if(moved){tapStart=null;drawSel(down,snap(down,c))}});
+sv.addEventListener("pointerup",e=>{if(!down)return;const c=cellAt(e);
+  if(moved)check(down,snap(down,c));else if(tapStart){check(tapStart,snap(tapStart,c));tapStart=null}else{tapStart=down;drawSel(down,down)}down=null});
+sv.addEventListener("pointercancel",()=>{down=null;tapStart=null;drawSel(null)});
+function drawFocus(){const[x,y]=ctr(...focusCell);$("#gFocus").innerHTML=`<rect x="${x-cs/2+2}" y="${y-cs/2+2}" width="${cs-4}" height="${cs-4}" rx="6" fill="none" stroke="#6FE7F2" stroke-width="2"/>`}
+sv.addEventListener("blur",()=>$("#gFocus").innerHTML="");
+sv.addEventListener("keydown",e=>{if(!G||autoT)return;const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(mv){e.preventDefault();focusCell=[Math.min(G.N-1,Math.max(0,focusCell[0]+mv[0])),Math.min(G.N-1,Math.max(0,focusCell[1]+mv[1]))];drawFocus();if(tapStart)drawSel(tapStart,snap(tapStart,focusCell))}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();drawFocus();if(tapStart){check(tapStart,snap(tapStart,focusCell));tapStart=null}else{tapStart=focusCell.slice();drawSel(tapStart,tapStart)}}
+  else if(e.key==="Escape"){tapStart=null;drawSel(null)}});
+function hint(i){const un=WORDS.map((w,k)=>k).filter(k=>!S.found.includes(k));if(!un.length||autoT)return;const k=i!=null&&!S.found.includes(i)?i:un[Math.floor(Math.random()*un.length)],p=G.P[k],[x,y]=ctr(p.r,p.c);
+  $("#gHint").innerHTML=`<circle cx="${x}" cy="${y}" r="${cs/2-3}" fill="none" stroke="#F2C14E" stroke-width="3"><animate attributeName="opacity" values="1;.25;1" dur="1.2s" repeatCount="indefinite"/></circle>`;say("Hint: look for the first letter ringed in gold.");track("hint_used",{word:WORDS[k].w})}
+$("#hintBtn").addEventListener("click",()=>hint());
+$("#skipBtn").addEventListener("click",()=>{track("puzzle_skipped",{found:S.found.length});autoFill()});
+
+/* ====== cover-flow carousel ====== */
+function carousel(el,html,opt={}){const n=html.length;let order=opt.order||html.map((_,i)=>i),a=opt.start||0;
+  el.innerHTML=`<div class="cf-stage">${html.map((h,i)=>`<div class="cf-item" data-k="${i}">${h}</div>`).join("")}</div><div class="cf-nav"><button class="icon-btn cf-prev" aria-label="Previous card"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><div class="cf-dots">${html.map(()=>"<i></i>").join("")}</div><button class="icon-btn cf-next" aria-label="Next card"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>`;
+  const items=[...el.querySelectorAll(".cf-item")],dots=[...el.querySelectorAll(".cf-dots i")];
+  function lay(){items.forEach((it,i)=>{const d=order.indexOf(i)-a,ad=Math.abs(d),sg=Math.sign(d);
+      it.style.transform=`translateX(calc(-50% + ${d===0?0:sg*(46+(ad-1)*30)}%)) translateZ(${-ad*140}px) rotateY(${-sg*Math.min(ad,1)*26}deg) scale(${1-Math.min(ad,3)*.1})`;
+      it.style.zIndex=20-ad;it.style.opacity=ad>3?0:1;it.style.pointerEvents=ad>3?"none":"";it.classList.toggle("on",d===0);it.setAttribute("aria-hidden",String(d!==0))});
+    dots.forEach((d,k)=>{d.classList.toggle("on",k===a);d.classList.toggle("got",!!(opt.isGot&&opt.isGot(order[k])))});if(opt.onChange)opt.onChange(order[a],items[order[a]])}
+  function go(k){a=Math.max(0,Math.min(n-1,k));lay()}
+  el.querySelector(".cf-prev").addEventListener("click",()=>go(a-1));el.querySelector(".cf-next").addEventListener("click",()=>go(a+1));
+  el.addEventListener("keydown",e=>{if(e.target.closest("textarea,input"))return;if(e.key==="ArrowLeft"){e.preventDefault();go(a-1)}else if(e.key==="ArrowRight"){e.preventDefault();go(a+1)}});
+  const st=el.querySelector(".cf-stage");let x0=null,sw=false;
+  st.addEventListener("pointerdown",e=>{if(e.target.closest(".act"))return;x0=e.clientX;sw=false});
+  st.addEventListener("pointermove",e=>{if(x0!=null&&Math.abs(e.clientX-x0)>12)sw=true});
+  st.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(a+(dx<0?1:-1));return}
+    const it=e.target.closest(".cf-item");if(!it||sw)return;const k=+it.dataset.k;if(k!==order[a]){go(order.indexOf(k));return}if(opt.onTap)opt.onTap(k,it,e)});
+  st.addEventListener("pointercancel",()=>{x0=null});
+  lay();return{go,goItem:k=>go(order.indexOf(k)),setOrder(o,k){order=o;a=k||0;lay()},refresh:lay,get i(){return order[a]},items,dots}}
+
+/* ====== clue deck ====== */
+let deckCar,reT;
+const deckOrder=()=>[...WORDS.map((w,i)=>i).filter(i=>!S.found.includes(i)),...S.found];
+function renderDeck(){deckCar=carousel($("#deck"),WORDS.map((w,i)=>tc({t:w.t,art:w.art,short:w.w,v:w.w},{mini:true,up:S.found.includes(i),back:{q:w.q,len:w.w.length},attrs:`data-i="${i}" aria-label="${S.found.includes(i)?"Found: "+esc(w.w):"Clue: "+esc(w.q)}"`})),
+    {order:deckOrder(),start:0,isGot:i=>S.found.includes(i),onTap:i=>{if(!S.found.includes(i))hint(i)}})}
+function flipDeck(i){if(!deckCar)return;clearTimeout(reT);deckCar.goItem(i);const c=deckCar.items[i].querySelector(".tc");setTimeout(()=>c.classList.add("up"),reduce?0:260);c.setAttribute("aria-label",`Found: ${WORDS[i].w}`);
+  if(!autoT&&S.found.length<WORDS.length)reT=setTimeout(()=>deckCar.setOrder(deckOrder(),0),reduce?400:1500)}
+function updateCount(){const n=S.found.length;$("#count1").textContent=`${n} / 9`;$("#count2").textContent=`${n} / 9`}
+
+/* ====== pack ====== */
+function toPack(){const st=$("#packStage");st.classList.remove("torn");st.classList.add("ready");$("#packSealed").classList.remove("hidden");$("#packOpen").classList.add("hidden");$$(".rise").forEach(x=>x.remove());$("#tearLine").classList.remove("hidden");show("pack")}
+let torn=false;function tear(){if(torn)return;torn=true;const st=$("#packStage");st.classList.remove("ready");st.classList.add("torn");$("#packSealed").classList.add("hidden");$("#packOpen").classList.remove("hidden");$("#tearLine").classList.add("hidden");
+  for(let k=0;k<3;k++){const c=document.createElement("div");c.className="rise";c.style.backgroundImage=`url("${ASSETS.cb}")`;c.style.animationDelay=(250+k*150)+"ms";c.style.transform="translateY(40%)";st.appendChild(c)}
+  track("pack_torn");setTimeout(()=>{torn=false;toReveal(true)},reduce?150:1500)}
+$("#tearBtn").addEventListener("click",tear);
+$("#packStage").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tear()}});
+let sx=null;$("#packStage").addEventListener("pointerdown",e=>{sx=e.clientX});$("#packStage").addEventListener("pointerup",()=>{if(sx==null)return;tear();sx=null});
+
+/* ====== reveal ====== */
+function bindCardActs(root){root.querySelectorAll("[data-act]").forEach(a=>a.addEventListener("click",e=>{e.stopPropagation();const id=a.dataset.act;
+  if(id==="ics"){e.preventDefault();addCal(a)}else{S.acts[id]=true;save();a.classList.add("done");a.innerHTML=`<i class="ti ti-check" aria-hidden="true"></i>Opened`;track(id==="map"?"map_opened":"gatepass_opened");renderAfter()}}))}
+let revCar;
+function toReveal(freshOpen){const box=$("#cards"),C=CARDS();S.seen=S.seen||[];show("reveal");
+  revCar=carousel(box,C.map((c,i)=>tc(c,{no:`${i+1}/9`,up:!freshOpen&&S.seen.includes(i),attrs:`aria-label="${esc(TYPES[c.t][2])} card"`})),{start:0,
+    onChange:(i,it)=>{const t=it.querySelector(".tc");setTimeout(()=>{if(revCar&&revCar.i===i)t.classList.add("up")},reduce?0:(freshOpen&&i===0?700:320));
+      if(!S.seen.includes(i)){S.seen.push(i);save()}revCar&&revCar.dots.forEach((d,k)=>d.classList.toggle("got",S.seen.includes(k)));renderAfter()},
+    onTap:(i,it,e)=>{if(!e.target.closest(".act"))it.querySelector(".tc").classList.toggle("up")}});
+  revCar.dots.forEach((d,k)=>d.classList.toggle("got",S.seen.includes(k)));
+  bindCardActs(box);track("invite_viewed");renderAfter()}
+function renderAfter(){const a=$("#after");if(!a)return;const n=(S.seen||[]).length,tot=CARDS().length,allSeen=n>=tot,done=AWAY?!!S.noteRead:!!S.rsvp;
+  const row=(ok,ic,t,tag)=>`<li class="${ok?"ok":""}"><i class="ti ti-${ok?"circle-check":ic}" aria-hidden="true"></i>${t}${tag?`<small>${tag}</small>`:""}</li>`;
+  const rows=AWAY?row(allSeen,"cards",`Check out all ${tot} cards`)+row(!!S.noteRead,"mail-heart","Read the note we left you")
+    :row(allSeen,"cards",`Check out all ${tot} cards`)+row(S.acts.ics,"calendar-plus","Add it to your calendar","OPTIONAL")+row(S.acts.gate,"qrcode","Get your MyGate entry code","OPTIONAL")+row(!!S.rsvp,"send","RSVP");
+  const main=!done?(AWAY?`<button class="btn btn-p" id="aNote"><i class="ti ti-mail-heart" aria-hidden="true"></i>Read your note</button>`:`<button class="btn btn-p" id="aRsvp"><i class="ti ti-send" aria-hidden="true"></i>RSVP now</button>`)
+    :allSeen?`<button class="btn btn-p" id="aBinder"><i class="ti ti-layout-grid" aria-hidden="true"></i>Add my cards to the binder</button>`:`<button class="btn btn-s" id="aNext"><i class="ti ti-chevron-right" aria-hidden="true"></i>Next card</button>`;
+  a.innerHTML=`<div class="seen">${n} OF ${tot} CARDS SEEN</div><ul class="checks">${rows}</ul>${main}${done&&!AWAY?`<button class="btn btn-g" id="aRsvp">Change my RSVP</button>`:""}${done&&AWAY?`<button class="btn btn-g" id="aNote">Read the note again</button>`:""}`;
+  const r=$("#aRsvp");if(r)r.addEventListener("click",()=>openRsvp());const b=$("#aBinder");if(b)b.addEventListener("click",()=>toBinder());const nt=$("#aNote");if(nt)nt.addEventListener("click",openNote);
+  const nx=$("#aNext");if(nx)nx.addEventListener("click",()=>{const k=CARDS().findIndex((c,i)=>!S.seen.includes(i));revCar&&(k<0?revCar.go(revCar.i+1):revCar.goItem(k))})}
+
+/* ====== the note for friends who can't make it ====== */
+const NOTE_AWAY=()=>`Dear ${S.name},
+
+We know you can't be there on the 23rd, and it won't feel quite complete without you. But you're far too close to us to leave out, so here's your Party Pack anyway.
+
+Play through it, collect every card, and know that there'll be a slice of cake with your name on it and a toast raised to you that night. We'll miss you, loads. Let's celebrate properly the next time we're together.`;
+const NOTE_NO=()=>`Dear ${S.name},
+
+We'll miss you on the 23rd. Thank you for letting us know, and for being in our corner anyway.
+
+There'll be a slice of cake with your name on it and a toast raised to you. Let's celebrate together soon.`;
+function openNote(){const sig=`${CFG.bdayName} & ${CFG.hostName}`;$("#noteBody").innerHTML=esc(AWAY?NOTE_AWAY():NOTE_NO())+`<span class="sig">${phx(sig.includes("[")?CFG.bdayName+" & "+CFG.hostName:sig)}</span>`;
+  const msg=`Happy birthday, ${CFG.bdayName}! It's ${S.name}. So sorry I can't be there on the 23rd, have the best night. Saving my party for when we meet next!`;
+  $("#wishBtn").href=`https://wa.me/${CFG.hostPhone}?text=${encodeURIComponent(msg)}`;$("#noteBinder").classList.toggle("hidden",!AWAY);
+  if(AWAY&&!S.noteRead){S.noteRead=true;S.rsvp="no";save();logRsvp("Away guest: read the note");renderAfter()}openOv("note");track("note_opened")}
+$("#wishBtn").addEventListener("click",()=>track("wishes_sent"));
+$("#noteBinder").addEventListener("click",()=>{closeOv("note");if((S.seen||[]).length>=CARDS().length)toBinder();else{toast("Check out the rest of your cards first");if($("#s-reveal").classList.contains("hidden"))toReveal(false)}});
+
+/* ====== downloads ====== */
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>DL=d).catch(()=>{})}catch(e){}
+async function saveFile(name,data){if(DL){try{await DL.save({filename:name,data});return true}catch(e){if(e&&e.code==="declined")return false}}
+  try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+function addCal(btn){const desc=`Your invite and binder: ${location.href.split("#")[0]}`;
+  const al=(t,m)=>`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${m.replace(/,/g,"\\,")}\r\nTRIGGER:${t}\r\nEND:VALARM\r\n`;
+  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Party Pack//Invite//EN\r\nBEGIN:VEVENT\r\nUID:pp26-${Date.now()}@partypack\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z\r\nDTSTART:${CFG.start}\r\nDTEND:${CFG.end}\r\nSUMMARY:${CFG.bdayName}'s 26th birthday house party\r\nLOCATION:${CFG.addressLine.replace(/,/g,"\\,")}\r\nURL:${CFG.mapsUrl}\r\nDESCRIPTION:${desc}\r\n`+
+  al("-P3D","See you this Wednesday!")+al("-P1D","Tomorrow, 7 PM")+al("-PT1H","Come soon, we're waiting")+`END:VEVENT\r\nEND:VCALENDAR\r\n`;
+  saveFile("aditya-birthday-party.ics",ics).then(ok=>{if(ok){S.acts.ics=true;save();toast("Saved, with reminders on Sun, Tue and an hour before");track("calendar_added");$$('[data-act="ics"]').forEach(b=>{b.classList.add("done");b.innerHTML=`<i class="ti ti-check" aria-hidden="true"></i>Added`});renderAfter()}})}
+
+/* ====== RSVP ====== */
+const OPTS=()=>[["yes","confetti","Count me in",`Hey! It's ${S.name}. Count me in for the 23rd. Can't wait!`],["maybe","clock-question","Maybe",`Hey! It's ${S.name}. I'll try my best to make it on the 23rd, will confirm soon.`],["no","mood-sad","Can't make it",`Hey, it's ${S.name}. So sorry, I can't make it on the 23rd. Happy birthday in advance!`]];
+const FOOD=[["veg","Veg","leaf"],["nonveg","Non-veg","meat"]],DRINK=[["alc","Alcohol","glass-full"],["noalc","Non-alcoholic","cup"]];
+let pick=0,edited=false,food=null,drink=null;
+function chips(el,list,cur,on){el.innerHTML=list.map(([k,l,ic])=>`<button class="chip" data-k="${k}" aria-pressed="${k===cur}"><i class="ti ti-${ic}" aria-hidden="true"></i>${l}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k===cur?null:b.dataset.k;cur=k;el.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));on(k)}))}
+let cancelMode=false;
+function openRsvp(cancel){if(AWAY){openNote();return}cancelMode=!!cancel;const o=OPTS();if(cancelMode)o[2][3]=`Hey, it's ${S.name}. Something's come up and I can't make it on the 23rd anymore. So sorry to drop out! Happy birthday in advance, ${CFG.bdayName}.`;
+  pick=cancelMode?2:Math.max(0,o.findIndex(x=>x[0]===S.rsvp));edited=false;food=S.food;drink=S.drink;$("#rsvpT").textContent=cancelMode?"Can't make it anymore?":"Will you be there?";
+  $("#opts").innerHTML=o.map(([k,ic,l],n)=>`<button class="opt" data-n="${n}" aria-pressed="${n===pick}"><i class="ti ti-${ic}" style="font-size:20px" aria-hidden="true"></i>${l}</button>`).join("");
+  $$("#opts .opt").forEach(b=>b.addEventListener("click",()=>{pick=+b.dataset.n;$$("#opts .opt").forEach(x=>x.setAttribute("aria-pressed",x===b));if(!edited)$("#noteIn").value=o[pick][3];syncSend()}));
+  chips($("#foodC"),FOOD,food,k=>{food=k;syncSend()});chips($("#drinkC"),DRINK,drink,k=>{drink=k;syncSend()});
+  $("#noteIn").value=o[pick][3];syncSend();$("#rsvpForm").classList.remove("hidden");$("#rsvpDone").classList.add("hidden");openOv("rsvp");track("rsvp_opened")}
+function syncSend(){const no=pick===2;$("#prefs").classList.toggle("hidden",no);
+  const lines=[$("#noteIn").value.trim(),"",`RSVP: ${["Yes","Maybe","No"][pick]}`];
+  if(!no){if(food)lines.push(`Food: ${food==="veg"?"Veg":"Non-veg"}`);if(drink)lines.push(`Drinks: ${drink==="alc"?"Alcohol":"Non-alcoholic"}`)}
+  $("#sendBtn").href=`https://wa.me/${CFG.hostPhone}?text=${encodeURIComponent(lines.join("\n"))}`}
+$("#noteIn").addEventListener("input",()=>{edited=true;syncSend()});
+$("#sendBtn").addEventListener("click",()=>{const was=S.rsvp;S.rsvp=OPTS()[pick][0];S.food=pick===2?null:food;S.drink=pick===2?null:drink;save();const cancel=S.rsvp==="no"&&(was==="yes"||was==="maybe");
+  track(cancel?"rsvp_cancelled":"rsvp_sent",{answer:S.rsvp,food:S.food,drink:S.drink});logRsvp($("#noteIn").value.trim(),cancel);
+  setTimeout(()=>{$("#rsvpForm").classList.add("hidden");$("#rsvpDone").classList.remove("hidden");
+    $("#doneT").textContent=S.rsvp==="no"?"We'll miss you":S.rsvp==="maybe"?"Fingers crossed":"See you there";
+    $("#doneP").textContent=S.rsvp==="no"?"Hit send in WhatsApp. You still get the full binder, and there's a little note waiting for you.":"Hit send in WhatsApp, then add your cards to the binder.";
+    $("#doneNote").classList.toggle("hidden",S.rsvp!=="no");renderAfter();if(!$("#s-binder").classList.contains("hidden"))toBinder()},600)});
+$("#doneNote").addEventListener("click",()=>{closeOv("rsvp");openNote()});
+$("#rsvpEdit").addEventListener("click",()=>{$("#rsvpDone").classList.add("hidden");$("#rsvpForm").classList.remove("hidden")});
+$("#toBinder").addEventListener("click",()=>{closeOv("rsvp");if((S.seen||[]).length>=CARDS().length)toBinder();else{toast("Check out the rest of your cards first");if($("#s-reveal").classList.contains("hidden"))toReveal(false)}});
+
+/* ====== binder ====== */
+const PL=[12.4,41.1,69.7],PT=[9.5,38.9,67.5];
+function binderCards(){return[...CARDS(),rsvpCard()]}
+function toBinder(){const B=binderCards(),first=!S.binderSeen&&!!S.rsvp,el=$("#binder");
+  el.innerHTML=`<div class="sheet-img" style="background-image:url('${ASSETS.bn}')"></div>`+B.map((c,i)=>{const locked=c.t==="rsvp"&&!S.rsvp;
+    return`<button class="pocket ${first&&!reduce?"pop":""}" data-i="${i}" style="left:${PL[i%3]}%;top:${PT[Math.floor(i/3)]}%;" aria-label="${esc(TYPES[c.t][2])}: ${esc(c.short||c.v)}">${tc(c,{mini:true,up:!locked,still:true,back:locked?{q:"RSVP to unlock",sub:"Card 9"}:null,cls:locked?"locked":""})}</button>`}).join("");
+  el.querySelectorAll(".pocket").forEach((p,i)=>{p.style.setProperty("animation-delay","0ms");const t=p.querySelector(".tc");if(t)t.style.animationDelay=(i*160)+"ms";
+    p.addEventListener("click",()=>{if(B[i].t==="rsvp"&&!S.rsvp){openRsvp();return}openZoom(B[i],i)})});
+  if(first){S.binderSeen=true;save()}
+  $("#bLbl").textContent=S.rsvp?"Binder complete · 9 of 9":"8 of 9 · RSVP to finish";$("#capT").textContent=caption();renderQuick();show("binder");track("binder_viewed")}
+function renderQuick(){const q=(tag,attrs,ic,t,sub,cls="")=>`<${tag} class="qa ${cls}" ${attrs}><i class="ti ti-${ic}" aria-hidden="true"></i><span>${t}<small>${sub}</small></span></${tag}>`;
+  const going=S.rsvp==="yes"||S.rsvp==="maybe";
+  $("#quick").innerHTML=q("a",`href="${esc(CFG.mapsUrl)}" target="_blank" rel="noopener" data-q="map"`,"map-2","Directions","Natasha Golf View, Domlur")
+   +(AWAY?"":q("a",`href="${esc(CFG.gatePassUrl)}" target="_blank" rel="noopener" data-q="gate"`,"qrcode","Gate pass","Get your MyGate entry code"))
+   +(AWAY?"":q("button",`data-q="ics"`,"calendar-plus","Calendar",S.acts.ics?"Added with reminders":"Wed, 23 Dec · 7 PM"))
+   +q("button",`data-q="details"`,"cards","All details","Flip through the cards")
+   +(AWAY||S.rsvp==="no"?q("button",`data-q="note"`,"mail-heart","Our note to you","Read it again"):going?q("button",`data-q="cancel"`,"calendar-x","Can't make it anymore?","Let Aditya know","warn"):q("button",`data-q="rsvp"`,"send","RSVP","Unlock card 9"));
+  $$("#quick [data-q]").forEach(b=>b.addEventListener("click",e=>{const k=b.dataset.q;if(k==="map")track("map_opened");else if(k==="gate"){S.acts.gate=true;save();track("gatepass_opened")}
+    else if(k==="ics")addCal();else if(k==="details")toReveal(false);else if(k==="note")openNote();else if(k==="cancel")openRsvp(true);else if(k==="rsvp")openRsvp()}))}
+async function invitePng(){await loadH2C();const box=$("#exportBox");box.innerHTML=tc(rsvpCard(),{up:true,still:true,no:"9/9",noActs:true});await new Promise(r=>setTimeout(r,150));
+  const c=await html2canvas(box.firstElementChild,{backgroundColor:null,scale:3,useCORS:true});box.innerHTML="";
+  const out=document.createElement("canvas");out.width=1080;out.height=1920;const x=out.getContext("2d");x.fillStyle="#0B1028";x.fillRect(0,0,1080,1920);
+  try{x.drawImage(await loadImg(ASSETS.story),0,0,1080,1920)}catch(e){}
+  const w=820,h=w*c.height/c.width;x.drawImage(c,(1080-w)/2,(1920-h)/2,w,h);return new Promise(r=>out.toBlob(r,"image/png"))}
+$("#saveCard").addEventListener("click",async()=>{if(!S.rsvp&&!AWAY){openRsvp();return}const b=$("#saveCard");b.disabled=true;try{const ok=await saveFile("aditya-26-invite-card.png",await invitePng());if(ok){toast("Invite card saved");track("invite_card_saved")}}catch(e){toast("Couldn't make the image here. Try again in a moment.")}b.disabled=false});
+function openZoom(c,i){$("#zoomCard").innerHTML=tc(c,{up:true,still:true,no:`${i+1}/9`});bindCardActs($("#zoomCard"));openOv("zoom")}
+const caption=()=>`Just collected all 9 cards for ${CFG.bdayName}'s 26th 🎉 The invite was a whole game. Designed by ${CFG.designer}`;
+function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function binderPng(){await loadH2C();const c=await html2canvas($("#binder"),{backgroundColor:null,scale:2.5,useCORS:true});
+  const out=document.createElement("canvas");out.width=1080;out.height=1920;const x=out.getContext("2d");x.fillStyle="#0B1028";x.fillRect(0,0,1080,1920);
+  try{x.drawImage(await loadImg(ASSETS.story),0,0,1080,1920)}catch(e){}
+  const w=940,h=w*c.height/c.width;x.drawImage(c,(1080-w)/2,(1920-h)/2,w,h);return new Promise(r=>out.toBlob(r,"image/png"))}
+$("#dlBtn").addEventListener("click",async()=>{const b=$("#dlBtn");b.disabled=true;try{const ok=await saveFile("aditya-26-party-pack.png",await binderPng());if(ok){toast("Binder saved");track("binder_downloaded")}}catch(e){toast("Couldn't make the image here. Try again in a moment.")}b.disabled=false});
+$("#shareBtn").addEventListener("click",async()=>{track("share_tapped");try{const f=new File([await binderPng()],"aditya-26-party-pack.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:caption()});track("binder_shared");return}}catch(e){if(e&&e.name==="AbortError")return}
+  copyCap();toast("Sharing isn't available here. Caption copied: download the binder and post it.")});
+async function copyCap(){try{await navigator.clipboard.writeText(caption());return true}catch(e){return false}}
+$("#copyBtn").addEventListener("click",async()=>{toast(await copyCap()?"Caption copied":"Select the caption above to copy it")});
+
+/* ====== replay, menu, demo, dock ====== */
+function startReplay(){closeOv("menu");replay=true;renderIntro();show("intro")}
+$("#replayBtn").addEventListener("click",startReplay);$("#mReplay").addEventListener("click",startReplay);
+$("#mBinder").addEventListener("click",()=>{closeOv("menu");if(S.done)toBinder();else toast("Finish the clue hunt first, or skip it")});
+$("#menuBtn").addEventListener("click",()=>{$("#mReplay").classList.toggle("hidden",!S.done);$("#mCancel").classList.toggle("hidden",AWAY||!(S.rsvp==="yes"||S.rsvp==="maybe"));openOv("menu")});
+$("#mCancel").addEventListener("click",()=>{closeOv("menu");openRsvp(true)});
+function resetDemo(){clearInterval(tick);clearInterval(autoT);autoT=null;store.del(skey);S=fresh();S.name=defName();replay=false;$$(".ovl").forEach(o=>o.classList.add("hidden"));renderIntro();show("intro");toast("Demo reset. Starting fresh.");track("demo_reset")}
+if(AWAY){const d=$('#dock [data-go="rsvp"]');d.innerHTML='<i class="ti ti-mail-heart" aria-hidden="true"></i>Note'}
+if(DEMO){document.body.classList.add("is-demo");$("#demoBtn").classList.remove("hidden");$("#mReset").classList.remove("hidden")}
+$("#demoBtn").addEventListener("click",resetDemo);$("#mReset").addEventListener("click",resetDemo);
+$$("#dock button").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.go;if(g==="reveal")toReveal(false);else if(g==="rsvp")openRsvp();else toBinder()}));
+
+/* ====== boot ====== */
+renderIntro();track("link_opened");
+if(S.done&&S.rsvp){track("return_visit");toBinder();toast(`Welcome back, ${S.name}`)}else if(S.done){track("return_visit");toReveal(false)}else show("intro");
+}
+</script>
+</body>
+</html>
