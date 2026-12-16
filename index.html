@@ -19,7 +19,7 @@
 html,body{margin:0;background:var(--n900);color:var(--cream);font:400 16px/1.5 var(--fs);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body{min-height:100dvh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:var(--bg-img),radial-gradient(ellipse 80% 55% at 50% 30%,#1E2756 0,var(--n900) 55%,var(--n950) 100%);background-size:cover;background-position:center}
-button,a.btn{font:inherit}
+button,a{font:inherit}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .lbl{font:700 11px/14px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--cm)}
@@ -216,7 +216,7 @@ input[type=text]{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--
 @keyframes rise{from{transform:translateY(40%)}to{transform:translateY(-55%)}}
 </style>
 <section id="s-pack" class="screen wrap hidden" style="text-align:center">
-  <div class="lbl">9 of 9 collected</div>
+  <div class="lbl">All clues found</div>
   <h2 class="d-l" style="margin:8px 0 0">The pack is ready</h2>
   <div class="pack-stage" id="packStage" role="button" tabindex="0" aria-label="Tear open the party pack">
     <div class="pack-img" id="packSealed"></div>
@@ -258,7 +258,7 @@ textarea{width:100%;min-height:84px;border-radius:6px;border:1.5px solid var(--n
 </style>
 <div id="rsvp" class="ovl hidden" role="dialog" aria-modal="true" aria-labelledby="rsvpT">
   <div class="sheet"><div class="handle"></div>
-    <div class="sh-head"><div><h2 class="ttl" id="rsvpT" style="margin:0">Will you be there?</h2><div style="font-size:13px;font-weight:500;color:var(--cm);margin-top:4px">Wed, 23 Dec · 7 PM onwards</div></div>
+    <div class="sh-head"><div id="rsvpHead"><h2 class="ttl" id="rsvpT" style="margin:0">Will you be there?</h2><div style="font-size:13px;font-weight:500;color:var(--cm);margin-top:4px">Wed, 23 Dec · 7 PM onwards</div></div>
       <button class="icon-btn" data-close aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
     <div id="rsvpForm">
       <div class="opts" role="group" aria-label="Your answer" id="opts" style="margin-top:14px"></div>
@@ -309,12 +309,8 @@ textarea{width:100%;min-height:84px;border-radius:6px;border:1.5px solid var(--n
   <div class="quick" id="quick"></div>
   <div class="bacts">
     <button class="btn btn-s" id="saveCard"><i class="ti ti-id" aria-hidden="true"></i>Save my invite card</button>
-    <button class="btn btn-p" id="dlBtn"><i class="ti ti-download" aria-hidden="true"></i>Download binder</button>
-    <button class="btn btn-s" id="shareBtn"><i class="ti ti-share" aria-hidden="true"></i>Share</button>
   </div>
   <button class="btn btn-g" id="replayBtn" style="margin-top:8px"><i class="ti ti-player-play" aria-hidden="true"></i>Play again from the start</button>
-  <div class="caption"><div class="lbl" style="margin-bottom:6px">Caption for your story</div><div id="capT"></div>
-    <button class="btn btn-g" id="copyBtn" style="padding-left:0"><i class="ti ti-copy" aria-hidden="true"></i>Copy caption</button></div>
 </section>
 <div id="note" class="ovl hidden" role="dialog" aria-modal="true" aria-labelledby="noteT">
   <div class="sheet"><div class="handle"></div>
@@ -325,6 +321,15 @@ textarea{width:100%;min-height:84px;border-radius:6px;border:1.5px solid var(--n
   </div>
 </div>
 <div id="exportBox" aria-hidden="true" style="position:fixed;left:-2000px;top:0;width:360px"></div>
+<div id="cal" class="ovl hidden" style="z-index:60" role="dialog" aria-modal="true" aria-labelledby="calT">
+  <div class="sheet"><div class="handle"></div>
+    <div class="sh-head"><div><h2 class="ttl" id="calT" style="margin:0">Add to your calendar</h2><div style="font-size:13px;font-weight:500;color:var(--cm);margin-top:4px">Wed, 23 Dec · 7 PM onwards</div></div><button class="icon-btn" data-close aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <a class="btn btn-s" id="calG" style="width:100%;margin-top:16px" target="_blank" rel="noopener"><i class="ti ti-brand-google" style="font-size:20px" aria-hidden="true"></i>Google Calendar</a>
+    <button class="btn btn-s" id="calA" style="width:100%;margin-top:10px"><i class="ti ti-brand-apple" style="font-size:20px" aria-hidden="true"></i>Apple Calendar</button>
+    <a class="btn btn-s" id="calO" style="width:100%;margin-top:10px" target="_blank" rel="noopener"><i class="ti ti-brand-windows" style="font-size:20px" aria-hidden="true"></i>Outlook</a>
+    <p class="note">Apple Calendar comes with reminders on Sunday, the day before and an hour before.</p>
+  </div>
+</div>
 <div id="zoom" class="ovl zoom hidden" role="dialog" aria-modal="true" aria-label="Card">
   <div class="zoomwrap"><div id="zoomCard"></div><button class="btn btn-s" data-close>Close</button></div>
 </div>
@@ -351,16 +356,16 @@ const CFG={
   mapsUrl:"https://maps.app.goo.gl/qJBHe3BhZbYCi9uj9",
   gatePassUrl:"https://uap.mygate.com/grp-invite/6b17888ef372fb69f281f911",
   addressLine:"Flat E-026, Natasha Golf View Apartments, Domlur",
-  theme:"Pok\u00e9mon",themeSub:"[Dress code, if any]",
-  food:"[Menu coming soon]",foodSub:"Tell us veg or non-veg when you RSVP",
-  drinks:"[Drinks coming soon]",drinksSub:"Tell us your drinks preference when you RSVP",
-  music:"[Music details]",musicSub:"[Playlist, DJ or song requests]",
+  theme:"Pok\u00e9mon",themeSub:"No dress code. Just come in your semi-fancy party best",
+  food:"Good food, sorted",foodSub:"Tell us veg or non-veg when you RSVP",
+  drinks:"Drinks, sorted",drinksSub:"Tell us your drinks preference when you RSVP",
+  music:"Music all night",musicSub:"There'll be music playing all evening",
   designer:"@[your handle]",
   totalGuests:35,
   guests:{},                          // optional overrides, e.g. {"sanya-didi":{name:"Sanya Didi"}}
   sheetEndpoint:"https://script.google.com/macros/s/AKfycbyAUsragX2zaNxbpMqN0YJOX7ft7Hp2G56rgqt7ABZmuLp5a2Aj-5EF1YYnRQTibzfA/exec",                    // Google Apps Script web app URL: RSVPs and events go to your sheet
   hostName:"Anandita",               // signs the note for friends who can't make it
-  hintAfter:30000,
+  hintAfter:10000,
   start:"20261223T133000Z",end:"20261223T183000Z"
 };
 const WORDS=[
@@ -578,7 +583,7 @@ function bindCardActs(root){root.querySelectorAll("[data-act]").forEach(a=>a.add
   if(id==="ics"){e.preventDefault();addCal(a)}else{S.acts[id]=true;save();a.classList.add("done");a.innerHTML=`<i class="ti ti-check" aria-hidden="true"></i>Opened`;track(id==="map"?"map_opened":"gatepass_opened");renderAfter()}}))}
 let revCar;
 function toReveal(freshOpen){const box=$("#cards"),C=CARDS();S.seen=S.seen||[];show("reveal");
-  revCar=carousel(box,C.map((c,i)=>tc(c,{no:`${i+1}/9`,up:!freshOpen&&S.seen.includes(i),attrs:`aria-label="${esc(TYPES[c.t][2])} card"`})),{start:0,
+  revCar=carousel(box,C.map((c,i)=>tc(c,{no:`${i+1}/${C.length}`,up:!freshOpen&&S.seen.includes(i),attrs:`aria-label="${esc(TYPES[c.t][2])} card"`})),{start:0,
     onChange:(i,it)=>{const t=it.querySelector(".tc");setTimeout(()=>{if(revCar&&revCar.i===i)t.classList.add("up")},reduce?0:(freshOpen&&i===0?700:320));
       if(!S.seen.includes(i)){S.seen.push(i);save()}revCar&&revCar.dots.forEach((d,k)=>d.classList.toggle("got",S.seen.includes(k)));renderAfter()},
     onTap:(i,it,e)=>{if(!e.target.closest(".act"))it.querySelector(".tc").classList.toggle("up")}});
@@ -616,11 +621,18 @@ $("#noteBinder").addEventListener("click",()=>{closeOv("note");if((S.seen||[]).l
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>DL=d).catch(()=>{})}catch(e){}
 async function saveFile(name,data){if(DL){try{await DL.save({filename:name,data});return true}catch(e){if(e&&e.code==="declined")return false}}
   try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
-function addCal(btn){const desc=`Your invite and binder: ${location.href.split("#")[0]}`;
+function addCal(){openOv("cal")}
+function calDone(how){S.acts.ics=true;save();track("calendar_added",{how});$$('[data-act="ics"]').forEach(b=>{b.classList.add("done");b.innerHTML=`<i class="ti ti-check" aria-hidden="true"></i>Added`});renderAfter();if(!$("#s-binder").classList.contains("hidden"))renderQuick()}
+(function(){const t=`${CFG.bdayName}'s 26th birthday house party`,loc=CFG.addressLine,d=`Your invite: ${location.href.split("#")[0]}\nMap: ${CFG.mapsUrl}\nGate pass: ${CFG.gatePassUrl}`,E=encodeURIComponent,iso=x=>x.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/,"$1-$2-$3T$4:$5:$6Z");
+  $("#calG").href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${E(t)}&dates=${CFG.start}/${CFG.end}&details=${E(d)}&location=${E(loc)}`;
+  $("#calO").href=`https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${E(t)}&startdt=${E(iso(CFG.start))}&enddt=${E(iso(CFG.end))}&body=${E(d)}&location=${E(loc)}`;
+  $("#calG").addEventListener("click",()=>{calDone("google");closeOv("cal")});$("#calO").addEventListener("click",()=>{calDone("outlook");closeOv("cal")});
+  $("#calA").addEventListener("click",()=>{addIcs();closeOv("cal")})})();
+function addIcs(){const desc=`Your invite and binder: ${location.href.split("#")[0]}`;
   const al=(t,m)=>`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${m.replace(/,/g,"\\,")}\r\nTRIGGER:${t}\r\nEND:VALARM\r\n`;
   const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Party Pack//Invite//EN\r\nBEGIN:VEVENT\r\nUID:pp26-${Date.now()}@partypack\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z\r\nDTSTART:${CFG.start}\r\nDTEND:${CFG.end}\r\nSUMMARY:${CFG.bdayName}'s 26th birthday house party\r\nLOCATION:${CFG.addressLine.replace(/,/g,"\\,")}\r\nURL:${CFG.mapsUrl}\r\nDESCRIPTION:${desc}\r\n`+
   al("-P3D","See you this Wednesday!")+al("-P1D","Tomorrow, 7 PM")+al("-PT1H","Come soon, we're waiting")+`END:VEVENT\r\nEND:VCALENDAR\r\n`;
-  saveFile("aditya-birthday-party.ics",ics).then(ok=>{if(ok){S.acts.ics=true;save();toast("Saved, with reminders on Sun, Tue and an hour before");track("calendar_added");$$('[data-act="ics"]').forEach(b=>{b.classList.add("done");b.innerHTML=`<i class="ti ti-check" aria-hidden="true"></i>Added`});renderAfter()}})}
+  saveFile("aditya-birthday-party.ics",ics).then(ok=>{if(ok){toast("Saved, with reminders on Sun, Tue and an hour before");calDone("apple")}})}
 
 /* ====== RSVP ====== */
 const OPTS=()=>[["yes","confetti","Count me in",`Hey! It's ${S.name}. Count me in for the 23rd. Can't wait!`],["maybe","clock-question","Maybe",`Hey! It's ${S.name}. I'll try my best to make it on the 23rd, will confirm soon.`],["no","mood-sad","Can't make it",`Hey, it's ${S.name}. So sorry, I can't make it on the 23rd. Happy birthday in advance!`]];
@@ -630,7 +642,7 @@ function chips(el,list,cur,on){el.innerHTML=list.map(([k,l,ic])=>`<button class=
   el.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k===cur?null:b.dataset.k;cur=k;el.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));on(k)}))}
 let cancelMode=false;
 function openRsvp(cancel){if(AWAY){openNote();return}cancelMode=!!cancel;const o=OPTS();if(cancelMode)o[2][3]=`Hey, it's ${S.name}. Something's come up and I can't make it on the 23rd anymore. So sorry to drop out! Happy birthday in advance, ${CFG.bdayName}.`;
-  pick=cancelMode?2:Math.max(0,o.findIndex(x=>x[0]===S.rsvp));edited=false;food=S.food;drink=S.drink;$("#rsvpT").textContent=cancelMode?"Can't make it anymore?":"Will you be there?";
+  pick=cancelMode?2:Math.max(0,o.findIndex(x=>x[0]===S.rsvp));edited=false;food=S.food;drink=S.drink;$("#rsvpT").textContent=cancelMode?"Can't make it anymore?":"Will you be there?";$("#rsvpHead").classList.remove("hidden");
   $("#opts").innerHTML=o.map(([k,ic,l],n)=>`<button class="opt" data-n="${n}" aria-pressed="${n===pick}"><i class="ti ti-${ic}" style="font-size:20px" aria-hidden="true"></i>${l}</button>`).join("");
   $$("#opts .opt").forEach(b=>b.addEventListener("click",()=>{pick=+b.dataset.n;$$("#opts .opt").forEach(x=>x.setAttribute("aria-pressed",x===b));if(!edited)$("#noteIn").value=o[pick][3];syncSend()}));
   chips($("#foodC"),FOOD,food,k=>{food=k;syncSend()});chips($("#drinkC"),DRINK,drink,k=>{drink=k;syncSend()});
@@ -642,12 +654,12 @@ function syncSend(){const no=pick===2;$("#prefs").classList.toggle("hidden",no);
 $("#noteIn").addEventListener("input",()=>{edited=true;syncSend()});
 $("#sendBtn").addEventListener("click",()=>{const was=S.rsvp;S.rsvp=OPTS()[pick][0];S.food=pick===2?null:food;S.drink=pick===2?null:drink;save();const cancel=S.rsvp==="no"&&(was==="yes"||was==="maybe");
   track(cancel?"rsvp_cancelled":"rsvp_sent",{answer:S.rsvp,food:S.food,drink:S.drink});logRsvp($("#noteIn").value.trim(),cancel);
-  setTimeout(()=>{$("#rsvpForm").classList.add("hidden");$("#rsvpDone").classList.remove("hidden");
+  setTimeout(()=>{$("#rsvpForm").classList.add("hidden");$("#rsvpDone").classList.remove("hidden");$("#rsvpHead").classList.add("hidden");
     $("#doneT").textContent=S.rsvp==="no"?"We'll miss you":S.rsvp==="maybe"?"Fingers crossed":"See you there";
     $("#doneP").textContent=S.rsvp==="no"?"Hit send in WhatsApp. You still get the full binder, and there's a little note waiting for you.":"Hit send in WhatsApp, then add your cards to the binder.";
     $("#doneNote").classList.toggle("hidden",S.rsvp!=="no");renderAfter();if(!$("#s-binder").classList.contains("hidden"))toBinder()},600)});
 $("#doneNote").addEventListener("click",()=>{closeOv("rsvp");openNote()});
-$("#rsvpEdit").addEventListener("click",()=>{$("#rsvpDone").classList.add("hidden");$("#rsvpForm").classList.remove("hidden")});
+$("#rsvpEdit").addEventListener("click",()=>{$("#rsvpDone").classList.add("hidden");$("#rsvpForm").classList.remove("hidden");$("#rsvpHead").classList.remove("hidden")});
 $("#toBinder").addEventListener("click",()=>{closeOv("rsvp");if((S.seen||[]).length>=CARDS().length)toBinder();else{toast("Check out the rest of your cards first");if($("#s-reveal").classList.contains("hidden"))toReveal(false)}});
 
 /* ====== binder ====== */
@@ -655,40 +667,29 @@ const PL=[12.4,41.1,69.7],PT=[9.5,38.9,67.5];
 function binderCards(){return[...CARDS(),rsvpCard()]}
 function toBinder(){const B=binderCards(),first=!S.binderSeen&&!!S.rsvp,el=$("#binder");
   el.innerHTML=`<div class="sheet-img" style="background-image:url('${ASSETS.bn}')"></div>`+B.map((c,i)=>{const locked=c.t==="rsvp"&&!S.rsvp;
-    return`<button class="pocket ${first&&!reduce?"pop":""}" data-i="${i}" style="left:${PL[i%3]}%;top:${PT[Math.floor(i/3)]}%;" aria-label="${esc(TYPES[c.t][2])}: ${esc(c.short||c.v)}">${tc(c,{mini:true,up:!locked,still:true,back:locked?{q:"RSVP to unlock",sub:"Card 9"}:null,cls:locked?"locked":""})}</button>`}).join("");
+    return`<button class="pocket ${first&&!reduce?"pop":""}" data-i="${i}" style="left:${PL[i%3]}%;top:${PT[Math.floor(i/3)]}%;" aria-label="${esc(TYPES[c.t][2])}: ${esc(c.short||c.v)}">${tc(c,{mini:true,up:!locked,still:true,back:locked?{q:"RSVP to unlock",sub:"Your invite"}:null,cls:locked?"locked":""})}</button>`}).join("");
   el.querySelectorAll(".pocket").forEach((p,i)=>{p.style.setProperty("animation-delay","0ms");const t=p.querySelector(".tc");if(t)t.style.animationDelay=(i*160)+"ms";
     p.addEventListener("click",()=>{if(B[i].t==="rsvp"&&!S.rsvp){openRsvp();return}openZoom(B[i],i)})});
   if(first){S.binderSeen=true;save()}
-  $("#bLbl").textContent=S.rsvp?"Binder complete · 9 of 9":"8 of 9 · RSVP to finish";$("#capT").textContent=caption();renderQuick();show("binder");track("binder_viewed")}
+  $("#bLbl").textContent=S.rsvp||AWAY?"Binder complete":"RSVP to unlock your invite card";renderQuick();show("binder");track("binder_viewed")}
 function renderQuick(){const q=(tag,attrs,ic,t,sub,cls="")=>`<${tag} class="qa ${cls}" ${attrs}><i class="ti ti-${ic}" aria-hidden="true"></i><span>${t}<small>${sub}</small></span></${tag}>`;
   const going=S.rsvp==="yes"||S.rsvp==="maybe";
   $("#quick").innerHTML=q("a",`href="${esc(CFG.mapsUrl)}" target="_blank" rel="noopener" data-q="map"`,"map-2","Directions","Natasha Golf View, Domlur")
    +(AWAY?"":q("a",`href="${esc(CFG.gatePassUrl)}" target="_blank" rel="noopener" data-q="gate"`,"qrcode","Gate pass","Get your MyGate entry code"))
    +(AWAY?"":q("button",`data-q="ics"`,"calendar-plus","Calendar",S.acts.ics?"Added with reminders":"Wed, 23 Dec · 7 PM"))
    +q("button",`data-q="details"`,"cards","All details","Flip through the cards")
-   +(AWAY||S.rsvp==="no"?q("button",`data-q="note"`,"mail-heart","Our note to you","Read it again"):going?q("button",`data-q="cancel"`,"calendar-x","Can't make it anymore?","Let Aditya know","warn"):q("button",`data-q="rsvp"`,"send","RSVP","Unlock card 9"));
+   +(AWAY||S.rsvp==="no"?q("button",`data-q="note"`,"mail-heart","Our note to you","Read it again"):going?q("button",`data-q="cancel"`,"calendar-x","Can't make it anymore?","Let Aditya know","warn"):q("button",`data-q="rsvp"`,"send","RSVP","Unlock your invite card"));
   $$("#quick [data-q]").forEach(b=>b.addEventListener("click",e=>{const k=b.dataset.q;if(k==="map")track("map_opened");else if(k==="gate"){S.acts.gate=true;save();track("gatepass_opened")}
     else if(k==="ics")addCal();else if(k==="details")toReveal(false);else if(k==="note")openNote();else if(k==="cancel")openRsvp(true);else if(k==="rsvp")openRsvp()}))}
-async function invitePng(){await loadH2C();const box=$("#exportBox");box.innerHTML=tc(rsvpCard(),{up:true,still:true,no:"9/9",noActs:true});await new Promise(r=>setTimeout(r,150));
+async function invitePng(){await loadH2C();const box=$("#exportBox");box.innerHTML=tc(rsvpCard(),{up:true,still:true,no:"YOUR INVITE",noActs:true});await new Promise(r=>setTimeout(r,150));
   const c=await html2canvas(box.firstElementChild,{backgroundColor:null,scale:3,useCORS:true});box.innerHTML="";
   const out=document.createElement("canvas");out.width=1080;out.height=1920;const x=out.getContext("2d");x.fillStyle="#0B1028";x.fillRect(0,0,1080,1920);
   try{x.drawImage(await loadImg(ASSETS.story),0,0,1080,1920)}catch(e){}
   const w=820,h=w*c.height/c.width;x.drawImage(c,(1080-w)/2,(1920-h)/2,w,h);return new Promise(r=>out.toBlob(r,"image/png"))}
 $("#saveCard").addEventListener("click",async()=>{if(!S.rsvp&&!AWAY){openRsvp();return}const b=$("#saveCard");b.disabled=true;try{const ok=await saveFile("aditya-26-invite-card.png",await invitePng());if(ok){toast("Invite card saved");track("invite_card_saved")}}catch(e){toast("Couldn't make the image here. Try again in a moment.")}b.disabled=false});
-function openZoom(c,i){$("#zoomCard").innerHTML=tc(c,{up:true,still:true,no:`${i+1}/9`});bindCardActs($("#zoomCard"));openOv("zoom")}
-const caption=()=>`Just collected all 9 cards for ${CFG.bdayName}'s 26th 🎉 The invite was a whole game. Designed by ${CFG.designer}`;
+function openZoom(c,i){$("#zoomCard").innerHTML=tc(c,{up:true,still:true,no:c.t==="rsvp"?"YOUR INVITE":`${i+1}/${CARDS().length}`});bindCardActs($("#zoomCard"));openOv("zoom")}
 function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-async function binderPng(){await loadH2C();const c=await html2canvas($("#binder"),{backgroundColor:null,scale:2.5,useCORS:true});
-  const out=document.createElement("canvas");out.width=1080;out.height=1920;const x=out.getContext("2d");x.fillStyle="#0B1028";x.fillRect(0,0,1080,1920);
-  try{x.drawImage(await loadImg(ASSETS.story),0,0,1080,1920)}catch(e){}
-  const w=940,h=w*c.height/c.width;x.drawImage(c,(1080-w)/2,(1920-h)/2,w,h);return new Promise(r=>out.toBlob(r,"image/png"))}
-$("#dlBtn").addEventListener("click",async()=>{const b=$("#dlBtn");b.disabled=true;try{const ok=await saveFile("aditya-26-party-pack.png",await binderPng());if(ok){toast("Binder saved");track("binder_downloaded")}}catch(e){toast("Couldn't make the image here. Try again in a moment.")}b.disabled=false});
-$("#shareBtn").addEventListener("click",async()=>{track("share_tapped");try{const f=new File([await binderPng()],"aditya-26-party-pack.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:caption()});track("binder_shared");return}}catch(e){if(e&&e.name==="AbortError")return}
-  copyCap();toast("Sharing isn't available here. Caption copied: download the binder and post it.")});
-async function copyCap(){try{await navigator.clipboard.writeText(caption());return true}catch(e){return false}}
-$("#copyBtn").addEventListener("click",async()=>{toast(await copyCap()?"Caption copied":"Select the caption above to copy it")});
 
 /* ====== replay, menu, demo, dock ====== */
 function startReplay(){closeOv("menu");replay=true;renderIntro();show("intro")}
